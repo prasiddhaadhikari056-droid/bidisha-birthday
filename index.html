@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>A Birthday Surprise</title>
+
+  <!-- Google Fonts: Fraunces for warm editorial headings, Nunito for soft readable body text -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Nunito:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- Ambient floating pastel hearts & sparkles -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Full-viewport custom confetti overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Optional background music (muted by default, plays ./music.mp3 if present) -->
+  <audio id="bg-music" src="./music.mp3" loop preload="none"></audio>
+  <button
+    id="music-toggle"
+    class="music-toggle"
+    type="button"
+    aria-label="Toggle background music"
+    aria-pressed="false"
+    title="Toggle music"
+  >
+    <span class="music-icon" aria-hidden="true">♪</span>
+    <span class="music-label">Off</span>
+  </button>
+
+  <main id="app" class="app">
+    <!-- Screen 1: Cover -->
+    <section
+      id="screen-cover"
+      class="screen is-active"
+      aria-labelledby="cover-title"
+    >
+      <div class="cover-card">
+        <div class="cover-emblem" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+            <path
+              d="M32 54C32 54 10 39.6 10 23.5C10 15.8 16 10 23.2 10C27.5 10 30.8 12.2 32 15.1C33.2 12.2 36.5 10 40.8 10C48 10 54 15.8 54 23.5C54 39.6 32 54 32 54Z"
+              fill="url(#coverHeartGrad)"
+            />
+            <defs>
+              <linearGradient id="coverHeartGrad" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff9ebb" />
+                <stop offset="1" stop-color="#ffb8d0" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 id="cover-title" class="cover-title"></h1>
+        <button id="cover-cta" class="btn btn-soft cover-hint-btn" type="button">
+          <span class="sparkle-dot" aria-hidden="true">✦</span>
+          <span id="cover-hint-text"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Scratch Card -->
+    <section
+      id="screen-scratch"
+      class="screen"
+      aria-labelledby="scratch-heading"
+      aria-hidden="true"
+    >
+      <div class="screen-inner scratch-layout">
+        <p id="scratch-heading" class="eyebrow"></p>
+
+        <div class="scratch-card-wrap" id="scratch-card-wrap">
+          <div class="scratch-card-under" id="scratch-card-under">
+            <div class="card-corner-hearts" aria-hidden="true">♡ ✦ ♡</div>
+            <p id="birthday-message" class="birthday-message"></p>
+          </div>
+          <canvas
+            id="scratch-canvas"
+            class="scratch-canvas"
+            aria-label="Scratch off layer to reveal your birthday message"
+          ></canvas>
+        </div>
+
+        <div class="scratch-footer">
+          <p id="scratch-instruction" class="subtle-hint"></p>
+          <button
+            id="scratch-next-btn"
+            class="btn btn-primary is-hidden"
+            type="button"
+          ></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 3: Mini-game "Catch the hearts" -->
+    <section
+      id="screen-game"
+      class="screen"
+      aria-labelledby="game-title"
+      aria-hidden="true"
+    >
+      <div class="screen-inner game-layout">
+        <header class="game-header">
+          <div class="game-title-row">
+            <h2 id="game-title" class="game-title"></h2>
+            <div class="score-pill" aria-live="polite">
+              <span class="score-heart" aria-hidden="true">♥</span>
+              <span id="score-value">0</span>
+              <span class="score-sep">/</span>
+              <span id="target-score-value">15</span>
+            </div>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="score-progress" class="progress-fill"></div>
+          </div>
+          <p id="game-howto" class="game-howto"></p>
+        </header>
+
+        <div class="game-stage" id="game-stage">
+          <canvas
+            id="game-canvas"
+            class="game-canvas"
+            aria-label="Catch the falling hearts game"
+          ></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 4: Finale -->
+    <section
+      id="screen-finale"
+      class="screen"
+      aria-labelledby="finale-title"
+      aria-hidden="true"
+    >
+      <div class="finale-card">
+        <div class="finale-badge" aria-hidden="true">🎂</div>
+        <h1 id="finale-title" class="finale-title"></h1>
+        <p id="finale-closing" class="finale-closing"></p>
+        <button id="replay-btn" class="btn btn-primary" type="button"></button>
+      </div>
+    </section>
+  </main>
+
+  <script src="./script.js"></script>
+</body>
+</html>
