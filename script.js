@@ -1,15 +1,39 @@
 /* ==========================================================================
-   CONFIG — Edit all names, messages, labels, and gameplay numbers here
+   CONFIG — Edit all names, messages, photos, and labels here
    ========================================================================== */
 const CONFIG = {
   // Her name (used on the Cover and Finale screens)
   name: 'Luri',
 
   // Birthday message (preserves line breaks; use backticks `...` for multi-line text)
-  message: `[YOUR MESSAGE]`,
+  message: `🎂❤️ **Happy Birthday, Bidisha!** ❤️🥳
 
-  // Mini-game goal
-  targetScore: 15,
+Time really has its own beautiful ways of changing it's fade! Never imagined that a girl I first met at that 2nd floor would reconnect with me years later and become someone this close to my heart. 🥹❤️
+
+Uhi chanchale swabhav ko timi, 90% tadpaune, 10% maya diye jasto garne manche lai janmadin ko dherai dherai subhakamana! 😂❤️
+
+Jindagi ma first time kunai KT sanga bench ma baseko bhaneko sayad timi nai hau hola. 😅 And the girl who made me break my lifelong record of never eating anyone's jutho, not even my own family members'... it's youu! 😂❤️
+
+Honestly, experiencing all these little firsts moments with you has been just AWESOME! 🫶✨
+
+Kaile kai ekdam rare tarika le aauni voice message, NASA le receive garne signal bhanda, badi valuable lagxa.
+
+Still that same childish, little girl! Bela bela ma ta lastai aauda garaunchhau ni! 😭😂 Tara k garnu yei baani na man pareko ho, teseile sakeko khapera basna nei thik lagxa,  ❤️
+
+Ani timro mood swings ko ta kurai nagarum! Amaaa, maile kei garna napaaudai sabai auto-block, auto-message ekai choti activate huncha! 🤦‍♂️😂 Yeti chado mood-swing ta Omggg
+
+But you know what? Paila ra aile timima khasai kei farak dekhdina. Timi jasto chhau, testai rahanu hai.  Your childishness, your mood swings, your chanchal nature, your little tantrums, and ra Tyo boli neiii ho k sabse mitho ta . ❤️
+
+
+I may not say it every time, but you genuinely hold a special place in my life. Some people come into our lives unexpectedly and slowly become beautiful parts of our everyday stories. You're one of those people. ❤️
+
+May your smile never fade, may all your little dreams come true, and may life give you countless reasons to be happy. Keep being the same crazy, adorable, unpredictable girl who makes ordinary moments feel special. 🌸✨
+
+**Once again, Happy 20th Birthday, Bidisha!** 🎂🎉❤️
+
+(Yedi aaja nei ho bhane! )😂🙈
+
+Stay crazy, stay childish, stay beautiful, and  don't ever stop being LOVEABLE VERSION OF YOU! ❤️🫂`,
 
   // Scratch threshold (0.55 = 55% scratched triggers auto-clear)
   scratchThreshold: 0.55,
@@ -24,9 +48,18 @@ const CONFIG = {
   scratchInstruction: 'Rub with your finger or mouse',
   scratchNextLabel: 'Next',
 
-  // Screen 3: Mini-game
-  gameTitle: 'Catch the hearts',
-  gameHowToPlay: 'Drag, move, or use ← → keys to catch hearts. Golden hearts = +3!',
+  // Screen 3: Photo Gallery
+  galleryTitle: 'GALLARY SE KABHI HATA NA SAKE',
+  gallerySubtitle: 'Tap any photo to look closer ♡',
+  galleryNextLabel: 'Next',
+  photos: [
+    { src: './photos/photo-1.jpg', alt: 'Childhood portrait memory', thumbScale: 1.75 },
+    { src: './photos/photo-2.jpg', alt: 'School days memory', thumbScale: 1.08 },
+    { src: './photos/photo-3.jpg', alt: 'Cafe window memory' },
+    { src: './photos/photo-4.jpg', alt: 'Sunny window pose' },
+    { src: './photos/photo-5.jpg', alt: 'Balcony portrait in red' },
+    { src: './photos/photo-6.jpg', alt: 'Wooden window with rose' },
+  ],
 
   // Screen 4: Finale
   finaleTitle: 'Happy Birthday, {name}',
@@ -51,7 +84,7 @@ const CONFIG = {
   const screens = {
     cover: $('screen-cover'),
     scratch: $('screen-scratch'),
-    game: $('screen-game'),
+    gallery: $('screen-gallery'),
     finale: $('screen-finale'),
   };
 
@@ -67,9 +100,9 @@ const CONFIG = {
     $('scratch-instruction').textContent = CONFIG.scratchInstruction;
     $('scratch-next-btn').textContent = CONFIG.scratchNextLabel;
 
-    $('game-title').textContent = CONFIG.gameTitle;
-    $('target-score-value').textContent = String(CONFIG.targetScore);
-    $('game-howto').textContent = CONFIG.gameHowToPlay;
+    $('gallery-title').textContent = CONFIG.galleryTitle;
+    $('gallery-subtitle').textContent = CONFIG.gallerySubtitle;
+    $('gallery-next-btn').textContent = CONFIG.galleryNextLabel;
 
     $('finale-title').textContent = formatName(CONFIG.finaleTitle);
     $('finale-closing').textContent = CONFIG.finaleClosing;
@@ -91,24 +124,19 @@ const CONFIG = {
       prevEl.setAttribute('aria-hidden', 'true');
       window.setTimeout(() => {
         prevEl.classList.remove('is-leaving');
-      }, 700);
+      }, 260);
     }
 
     nextEl.classList.remove('is-leaving');
     nextEl.classList.add('is-active');
     nextEl.setAttribute('aria-hidden', 'false');
 
-    const leavingKey = currentScreenKey;
     currentScreenKey = nextKey;
-
-    if (leavingKey === 'game') {
-      stopGameLoop();
-    }
 
     if (nextKey === 'scratch') {
       initOrResizeScratch(false);
-    } else if (nextKey === 'game') {
-      startGame();
+    } else if (nextKey === 'gallery') {
+      $('gallery-stage').scrollTop = 0;
     } else if (nextKey === 'finale') {
       launchFinaleConfetti();
     }
@@ -155,20 +183,6 @@ const CONFIG = {
         setUI(false);
       }
     });
-  }
-
-  /* ========================================================================
-     Haptic Feedback (graceful fallback when unsupported)
-     ======================================================================== */
-  function triggerHaptic(isGolden) {
-    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
-      return;
-    }
-    try {
-      navigator.vibrate(isGolden ? [20, 28, 32] : 16);
-    } catch {
-      // Ignore if blocked by browser policy
-    }
   }
 
   /* ========================================================================
@@ -449,7 +463,6 @@ const CONFIG = {
     clearConfetti();
     if (prefersReducedMotion()) return;
 
-    // Main center burst + side cannons
     spawnConfettiBurst({
       count: 95,
       originX: confettiW * 0.5,
@@ -477,7 +490,6 @@ const CONFIG = {
       speedMax: 780,
     });
 
-    // Second gentle celebratory wave
     finaleWaveTimer = window.setTimeout(() => {
       if (currentScreenKey !== 'finale') return;
       spawnConfettiBurst({
@@ -516,7 +528,6 @@ const CONFIG = {
   };
 
   function paintMetallicSurface(ctx, width, height) {
-    // Base pastel rose-gold / champagne shimmer gradient
     const baseGrad = ctx.createLinearGradient(0, 0, width, height);
     baseGrad.addColorStop(0, '#f7d6e0');
     baseGrad.addColorStop(0.28, '#f2b5d4');
@@ -526,7 +537,6 @@ const CONFIG = {
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Diagonal metallic sheen bands
     ctx.save();
     for (let i = -height; i < width + height; i += 34) {
       const bandGrad = ctx.createLinearGradient(i, 0, i + 26, height);
@@ -544,7 +554,6 @@ const CONFIG = {
     }
     ctx.restore();
 
-    // Fine glitter speckles (deterministic pattern so resize stays consistent)
     ctx.save();
     for (let i = 0; i < 110; i++) {
       const gx = ((i * 73 + 19) % 1000) / 1000 * width;
@@ -557,7 +566,6 @@ const CONFIG = {
     }
     ctx.restore();
 
-    // Subtle border inset & prompt label
     ctx.save();
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
     ctx.lineWidth = 2;
@@ -576,7 +584,6 @@ const CONFIG = {
     const height = scratchWrap.clientHeight;
     if (!width || !height) return;
 
-    // Preserve partial scratches across viewport resizes
     let snapshot = null;
     if (!forceReset && scratchState.initialized && !scratchState.cleared && scratchCanvas.width > 0) {
       snapshot = document.createElement('canvas');
@@ -609,7 +616,6 @@ const CONFIG = {
       scratchState.ctx.drawImage(snapshot, 0, 0, width, height);
     }
 
-    // Reveal the underlying message container only after the metallic canvas is painted
     scratchUnder.classList.add('is-ready');
   }
 
@@ -654,7 +660,6 @@ const CONFIG = {
     if (!width || !height || !scratchState.ctx) return 0;
 
     const imgData = scratchState.ctx.getImageData(0, 0, width, height).data;
-    // Sample every 4th pixel for fast mobile performance
     const step = 16;
     let total = 0;
     let cleared = 0;
@@ -674,6 +679,7 @@ const CONFIG = {
     if (measureScratchedFraction() >= CONFIG.scratchThreshold) {
       scratchState.cleared = true;
       scratchState.isDrawing = false;
+      scratchUnder.scrollTop = 0;
       scratchCanvas.classList.add('is-cleared');
       scratchInstruction.classList.add('is-hidden');
       scratchNextBtn.classList.remove('is-hidden');
@@ -733,436 +739,100 @@ const CONFIG = {
   }
 
   /* ========================================================================
-     Screen 3: Mini-Game "Catch the hearts" (#game-canvas)
+     Screen 3: Photo Gallery & Lightbox
      ======================================================================== */
-  const gameStage = $('game-stage');
-  const gameCanvas = $('game-canvas');
-  const scoreValueEl = $('score-value');
-  const scoreProgressEl = $('score-progress');
+  const galleryGrid = $('gallery-grid');
+  const lightbox = $('photo-lightbox');
+  const lightboxImg = $('lightbox-img');
+  const lightboxCounter = $('lightbox-counter');
+  let activePhotoIndex = 0;
 
-  const gameState = {
-    ctx: null,
-    width: 0,
-    height: 0,
-    score: 0,
-    won: false,
-    rafId: null,
-    lastTime: 0,
-    spawnTimer: 0,
-    basketX: 0,
-    targetBasketX: null,
-    basketWidth: 88,
-    basketHeight: 42,
-    basketBounce: 0,
-    keys: { left: false, right: false },
-    pointerDragging: false,
-    hearts: [],
-    popups: [],
-    sparkles: [],
-  };
+  function renderGallery() {
+    galleryGrid.innerHTML = '';
 
-  function resizeGameCanvas() {
-    const width = gameStage.clientWidth;
-    const height = gameStage.clientHeight;
-    if (!width || !height) return;
+    CONFIG.photos.forEach((photo, index) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'photo-card';
+      card.setAttribute('aria-label', `View photo ${index + 1} of ${CONFIG.photos.length}`);
 
-    const prevWidth = gameState.width || width;
-    const sized = resizeDprCanvas(gameCanvas, width, height);
-    gameState.ctx = sized.ctx;
-    gameState.width = width;
-    gameState.height = height;
-    gameState.basketWidth = clamp(width * 0.22, 74, 102);
+      const frame = document.createElement('div');
+      frame.className = 'photo-frame';
 
-    if (gameState.basketX === 0) {
-      gameState.basketX = width / 2;
-    } else {
-      gameState.basketX = clamp((gameState.basketX / prevWidth) * width, gameState.basketWidth / 2, width - gameState.basketWidth / 2);
-    }
-  }
+      const img = document.createElement('img');
+      img.className = 'photo-thumb';
+      img.src = photo.src;
+      img.alt = photo.alt || `Memory ${index + 1}`;
+      img.loading = 'lazy';
+      if (photo.thumbScale) {
+        img.style.setProperty('--thumb-scale', String(photo.thumbScale));
+      }
 
-  function updateScoreUI() {
-    scoreValueEl.textContent = String(gameState.score);
-    const pct = clamp((gameState.score / CONFIG.targetScore) * 100, 0, 100);
-    scoreProgressEl.style.width = `${pct}%`;
-  }
+      const heartLabel = document.createElement('span');
+      heartLabel.className = 'photo-card-heart';
+      heartLabel.setAttribute('aria-hidden', 'true');
+      heartLabel.textContent = '♡';
 
-  function spawnFallingHeart() {
-    const progress = gameState.score / CONFIG.targetScore;
-    const isGolden = Math.random() < 0.14;
-    const size = isGolden ? rand(26, 30) : rand(24, 32);
-    const margin = size * 0.8 + 12;
-    const baseSpeed = lerp(135, 250, progress);
-
-    gameState.hearts.push({
-      x: rand(margin, Math.max(margin + 1, gameState.width - margin)),
-      y: -size,
-      size,
-      vy: isGolden ? baseSpeed * 1.18 : rand(baseSpeed * 0.88, baseSpeed * 1.12),
-      swayAmp: rand(8, 22),
-      swayFreq: rand(1.4, 2.8),
-      phase: rand(0, Math.PI * 2),
-      isGolden,
-      points: isGolden ? 3 : 1,
-      color: isGolden
-        ? '#ffd166'
-        : ['#ff7aa2', '#ff9ebb', '#fb6f92', '#d7a9e3'][Math.floor(Math.random() * 4)],
+      frame.appendChild(img);
+      card.appendChild(frame);
+      card.appendChild(heartLabel);
+      card.addEventListener('click', () => openLightbox(index));
+      galleryGrid.appendChild(card);
     });
   }
 
-  function lerp(a, b, t) {
-    return a + (b - a) * t;
+  function updateLightboxView() {
+    const total = CONFIG.photos.length;
+    if (!total) return;
+    activePhotoIndex = (activePhotoIndex + total) % total;
+    const item = CONFIG.photos[activePhotoIndex];
+    lightboxImg.src = item.src;
+    lightboxImg.alt = item.alt || `Memory ${activePhotoIndex + 1}`;
+    lightboxCounter.textContent = `${activePhotoIndex + 1} / ${total}`;
   }
 
-  function spawnCatchEffects(x, y, isGolden, points) {
-    gameState.popups.push({
-      x,
-      y: y - 10,
-      text: `+${points}${isGolden ? ' ✨' : ''}`,
-      color: isGolden ? '#d98a00' : '#e84a76',
-      life: 0,
-      maxLife: 0.75,
+  function openLightbox(index) {
+    activePhotoIndex = index;
+    updateLightboxView();
+    lightbox.classList.add('is-open');
+    lightbox.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeLightbox() {
+    if (!lightbox.classList.contains('is-open')) return;
+    lightbox.classList.remove('is-open');
+    lightbox.setAttribute('aria-hidden', 'true');
+  }
+
+  function setupGalleryAndLightbox() {
+    renderGallery();
+
+    $('lightbox-close').addEventListener('click', closeLightbox);
+    $('lightbox-prev').addEventListener('click', () => {
+      activePhotoIndex -= 1;
+      updateLightboxView();
+    });
+    $('lightbox-next').addEventListener('click', () => {
+      activePhotoIndex += 1;
+      updateLightboxView();
     });
 
-    const particleCount = isGolden ? 12 : 7;
-    for (let i = 0; i < particleCount; i++) {
-      const angle = (Math.PI * 2 * i) / particleCount + rand(-0.2, 0.2);
-      const speed = rand(50, isGolden ? 170 : 120);
-      gameState.sparkles.push({
-        x,
-        y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 35,
-        radius: rand(2.5, 4.5),
-        color: isGolden ? '#ffd166' : '#ff8fab',
-        life: 0,
-        maxLife: 0.5,
-      });
-    }
-  }
-
-  function drawBasket(ctx, x, y, width, height, bounceOffset) {
-    const drawY = y + bounceOffset;
-    const halfW = width / 2;
-
-    ctx.save();
-
-    // Soft shadow under basket
-    ctx.fillStyle = 'rgba(180, 105, 135, 0.16)';
-    ctx.beginPath();
-    ctx.ellipse(x, y + height + 5, halfW * 0.78, 6, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Basket body (rounded trapezoid)
-    const bodyGrad = ctx.createLinearGradient(x - halfW, drawY, x + halfW, drawY + height);
-    bodyGrad.addColorStop(0, '#ffd6ba');
-    bodyGrad.addColorStop(0.5, '#f4b89a');
-    bodyGrad.addColorStop(1, '#e89f82');
-
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.moveTo(x - halfW + 4, drawY + 8);
-    ctx.lineTo(x + halfW - 4, drawY + 8);
-    ctx.quadraticCurveTo(x + halfW - 8, drawY + height, x + halfW * 0.62, drawY + height);
-    ctx.lineTo(x - halfW * 0.62, drawY + height);
-    ctx.quadraticCurveTo(x - halfW + 8, drawY + height, x - halfW + 4, drawY + 8);
-    ctx.closePath();
-    ctx.fill();
-
-    // Subtle woven texture lines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-    ctx.lineWidth = 1.5;
-    for (let row = 1; row <= 2; row++) {
-      const ry = drawY + 8 + (height - 10) * (row / 3);
-      const inset = row * 5 + 4;
-      ctx.beginPath();
-      ctx.moveTo(x - halfW + inset, ry);
-      ctx.lineTo(x + halfW - inset, ry);
-      ctx.stroke();
-    }
-
-    // Pastel pink rim
-    const rimGrad = ctx.createLinearGradient(x - halfW, drawY, x + halfW, drawY + 12);
-    rimGrad.addColorStop(0, '#ff9ebb');
-    rimGrad.addColorStop(1, '#ff7aa2');
-    ctx.fillStyle = rimGrad;
-    ctx.beginPath();
-    if (typeof ctx.roundRect === 'function') {
-      ctx.roundRect(x - halfW - 3, drawY, width + 6, 12, 6);
-    } else {
-      ctx.rect(x - halfW - 3, drawY, width + 6, 12);
-    }
-    ctx.fill();
-
-    // Cute heart badge on front
-    ctx.fillStyle = '#fff5f8';
-    drawHeartPath(ctx, x, drawY + height * 0.44, 13);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function drawFallingHeart(ctx, heart, timeSec) {
-    const drawX = clamp(
-      heart.x + Math.sin(timeSec * heart.swayFreq + heart.phase) * heart.swayAmp,
-      heart.size * 0.6,
-      gameState.width - heart.size * 0.6
-    );
-    heart.renderX = drawX;
-
-    ctx.save();
-    if (heart.isGolden) {
-      ctx.shadowColor = 'rgba(255, 209, 102, 0.75)';
-      ctx.shadowBlur = 14;
-    } else {
-      ctx.shadowColor = 'rgba(255, 143, 171, 0.35)';
-      ctx.shadowBlur = 8;
-    }
-
-    ctx.fillStyle = heart.color;
-    drawHeartPath(ctx, drawX, heart.y, heart.size);
-    ctx.fill();
-
-    // Glossy highlight dot
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
-    ctx.beginPath();
-    ctx.ellipse(drawX - heart.size * 0.18, heart.y + heart.size * 0.28, heart.size * 0.11, heart.size * 0.07, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (heart.isGolden) {
-      const pulse = 1 + Math.sin(timeSec * 6) * 0.12;
-      ctx.fillStyle = '#fff9db';
-      ctx.beginPath();
-      ctx.arc(drawX + heart.size * 0.32, heart.y + heart.size * 0.12, 2.6 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function tickGame(timestamp) {
-    if (currentScreenKey !== 'game') {
-      gameState.rafId = null;
-      return;
-    }
-
-    if (!gameState.lastTime) gameState.lastTime = timestamp;
-    const dt = Math.min(0.05, (timestamp - gameState.lastTime) / 1000);
-    gameState.lastTime = timestamp;
-
-    const ctx = gameState.ctx;
-    const { width, height, basketWidth, basketHeight } = gameState;
-    if (!ctx || !width || !height) {
-      gameState.rafId = window.requestAnimationFrame(tickGame);
-      return;
-    }
-
-    const halfBasket = basketWidth / 2 + 4;
-    const keyboardSpeed = Math.max(380, width * 0.85);
-
-    if (gameState.keys.left && !gameState.keys.right) {
-      gameState.targetBasketX = null;
-      gameState.basketX -= keyboardSpeed * dt;
-    } else if (gameState.keys.right && !gameState.keys.left) {
-      gameState.targetBasketX = null;
-      gameState.basketX += keyboardSpeed * dt;
-    } else if (gameState.targetBasketX !== null) {
-      // Smoothly follow pointer while staying snappy
-      const followRate = prefersReducedMotion() ? 1 : clamp(dt * 24, 0, 1);
-      gameState.basketX = lerp(gameState.basketX, gameState.targetBasketX, followRate);
-    }
-
-    gameState.basketX = clamp(gameState.basketX, halfBasket, width - halfBasket);
-    const basketY = height - basketHeight - 18;
-
-    // Decay basket bounce
-    if (gameState.basketBounce > 0) {
-      gameState.basketBounce = Math.max(0, gameState.basketBounce - dt * 28);
-    }
-
-    // Spawn hearts at increasing tempo until target score is reached
-    if (!gameState.won) {
-      const progress = gameState.score / CONFIG.targetScore;
-      const spawnInterval = lerp(0.88, 0.48, progress);
-      gameState.spawnTimer += dt;
-      if (gameState.spawnTimer >= spawnInterval) {
-        gameState.spawnTimer = 0;
-        spawnFallingHeart();
-      }
-    }
-
-    // Clear canvas
-    ctx.clearRect(0, 0, width, height);
-
-    const timeSec = timestamp / 1000;
-
-    // Update & draw falling hearts
-    for (let i = gameState.hearts.length - 1; i >= 0; i--) {
-      const h = gameState.hearts[i];
-      h.y += h.vy * dt;
-
-      drawFallingHeart(ctx, h, timeSec);
-
-      const heartCenterX = h.renderX ?? h.x;
-      const heartBottomY = h.y + h.size * 0.82;
-      const catchTop = basketY - 4;
-      const catchBottom = basketY + basketHeight * 0.72;
-      const catchHalfW = basketWidth * 0.56;
-
-      if (
-        !gameState.won &&
-        heartBottomY >= catchTop &&
-        h.y <= catchBottom &&
-        Math.abs(heartCenterX - gameState.basketX) <= catchHalfW
-      ) {
-        gameState.hearts.splice(i, 1);
-        gameState.score = Math.min(CONFIG.targetScore, gameState.score + h.points);
-        gameState.basketBounce = 6;
-        updateScoreUI();
-        spawnCatchEffects(heartCenterX, basketY, h.isGolden, h.points);
-        triggerHaptic(h.isGolden);
-
-        if (gameState.score >= CONFIG.targetScore && !gameState.won) {
-          gameState.won = true;
-          window.setTimeout(() => {
-            if (currentScreenKey === 'game') {
-              goToScreen('finale');
-            }
-          }, 480);
-        }
-        continue;
-      }
-
-      // Missed heart: no penalty, just remove once off-screen
-      if (h.y > height + 40) {
-        gameState.hearts.splice(i, 1);
-      }
-    }
-
-    // Draw basket
-    drawBasket(ctx, gameState.basketX, basketY, basketWidth, basketHeight, gameState.basketBounce);
-
-    // Update & draw catch sparkles
-    for (let i = gameState.sparkles.length - 1; i >= 0; i--) {
-      const s = gameState.sparkles[i];
-      s.life += dt;
-      if (s.life >= s.maxLife) {
-        gameState.sparkles.splice(i, 1);
-        continue;
-      }
-      s.x += s.vx * dt;
-      s.y += s.vy * dt;
-      s.vy += 240 * dt;
-      const alpha = 1 - s.life / s.maxLife;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = s.color;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Update & draw floating +1 / +3 popups
-    for (let i = gameState.popups.length - 1; i >= 0; i--) {
-      const pop = gameState.popups[i];
-      pop.life += dt;
-      if (pop.life >= pop.maxLife) {
-        gameState.popups.splice(i, 1);
-        continue;
-      }
-      pop.y -= 42 * dt;
-      const alpha = 1 - pop.life / pop.maxLife;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = pop.color;
-      ctx.font = '800 18px Nunito, system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(pop.text, pop.x, pop.y);
-      ctx.restore();
-    }
-
-    gameState.rafId = window.requestAnimationFrame(tickGame);
-  }
-
-  function startGame() {
-    stopGameLoop();
-    resizeGameCanvas();
-    gameState.score = 0;
-    gameState.won = false;
-    gameState.hearts = [];
-    gameState.popups = [];
-    gameState.sparkles = [];
-    gameState.spawnTimer = 0.45;
-    gameState.basketBounce = 0;
-    gameState.basketX = gameState.width / 2;
-    gameState.targetBasketX = null;
-    updateScoreUI();
-
-    // Spawn one welcoming heart right away
-    spawnFallingHeart();
-    gameState.lastTime = 0;
-    gameState.rafId = window.requestAnimationFrame(tickGame);
-  }
-
-  function stopGameLoop() {
-    if (gameState.rafId) {
-      window.cancelAnimationFrame(gameState.rafId);
-      gameState.rafId = null;
-    }
-    gameState.keys.left = false;
-    gameState.keys.right = false;
-    gameState.pointerDragging = false;
-  }
-
-  function setupGameControls() {
-    const updatePointerX = (e) => {
-      const rect = gameCanvas.getBoundingClientRect();
-      if (!rect.width) return;
-      gameState.targetBasketX = ((e.clientX - rect.left) / rect.width) * gameState.width;
-    };
-
-    gameCanvas.addEventListener('pointerdown', (e) => {
-      if (currentScreenKey !== 'game') return;
-      e.preventDefault();
-      gameState.pointerDragging = true;
-      try {
-        gameCanvas.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore if unsupported
-      }
-      updatePointerX(e);
-    });
-
-    gameCanvas.addEventListener('pointermove', (e) => {
-      if (currentScreenKey !== 'game') return;
-      // Touch/pen requires drag; mouse also responds smoothly when hovering over playfield
-      if (gameState.pointerDragging || e.pointerType === 'mouse') {
-        if (gameState.pointerDragging) e.preventDefault();
-        updatePointerX(e);
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) {
+        closeLightbox();
       }
     });
-
-    const stopPointerDrag = () => {
-      gameState.pointerDragging = false;
-    };
-
-    gameCanvas.addEventListener('pointerup', stopPointerDrag);
-    gameCanvas.addEventListener('pointercancel', stopPointerDrag);
 
     window.addEventListener('keydown', (e) => {
-      if (currentScreenKey !== 'game') return;
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        gameState.keys.left = true;
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        gameState.keys.right = true;
-      }
-    });
-
-    window.addEventListener('keyup', (e) => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        gameState.keys.left = false;
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        gameState.keys.right = false;
+      if (!lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
+        activePhotoIndex -= 1;
+        updateLightboxView();
+      } else if (e.key === 'ArrowRight') {
+        activePhotoIndex += 1;
+        updateLightboxView();
       }
     });
   }
@@ -1172,7 +842,7 @@ const CONFIG = {
      ======================================================================== */
   function replayExperience() {
     clearConfetti();
-    stopGameLoop();
+    closeLightbox();
     scratchState.initialized = false;
     scratchState.cleared = false;
     scratchCanvas.classList.remove('is-cleared');
@@ -1188,8 +858,6 @@ const CONFIG = {
     resizeConfettiCanvas();
     if (currentScreenKey === 'scratch') {
       initOrResizeScratch(false);
-    } else if (currentScreenKey === 'game') {
-      resizeGameCanvas();
     }
   }
 
@@ -1197,9 +865,8 @@ const CONFIG = {
     applyConfigText();
     setupMusicToggle();
     setupScratchEvents();
-    setupGameControls();
+    setupGalleryAndLightbox();
 
-    // Cover screen CTA advances to Scratch Card
     $('cover-cta').addEventListener('click', () => goToScreen('scratch'));
     $('screen-cover').addEventListener('click', (e) => {
       if (e.target.closest('.cover-card')) {
@@ -1207,13 +874,10 @@ const CONFIG = {
       }
     });
 
-    // Scratch screen Next button advances to Mini-game
-    scratchNextBtn.addEventListener('click', () => goToScreen('game'));
-
-    // Finale Replay button resets to Cover
+    scratchNextBtn.addEventListener('click', () => goToScreen('gallery'));
+    $('gallery-next-btn').addEventListener('click', () => goToScreen('finale'));
     $('replay-btn').addEventListener('click', replayExperience);
 
-    // Initial canvas setup & listeners
     resizeBgCanvas();
     resizeConfettiCanvas();
     startBgAnimation();
